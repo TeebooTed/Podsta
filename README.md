@@ -1,12 +1,33 @@
-# Podsta
+<p align="center"><img src="docs/assets/banner.png" alt="Podsta banner" width="100%"></p>
 
-> Your posts. Your Pod. Your rules.
+<h1 align="center">Podsta</h1>
+
+<p align="center"><strong>Your posts. Your Pod. Your rules.</strong></p>
+
+<p align="center">
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/github/license/TeebooTed/Podsta"></a>
+  <a href="https://github.com/TeebooTed/Podsta/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/TeebooTed/Podsta/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="https://github.com/TeebooTed/Podsta/actions/workflows/pages.yml"><img alt="Deploy GitHub Pages" src="https://github.com/TeebooTed/Podsta/actions/workflows/pages.yml/badge.svg"></a>
+  <img alt="Language: JavaScript" src="https://img.shields.io/github/languages/top/TeebooTed/Podsta?logo=javascript&amp;logoColor=white">
+  <img alt="React 18" src="https://img.shields.io/badge/React-18-61DAFB?logo=react&amp;logoColor=white">
+  <a href="https://solidproject.org"><img alt="Built on Solid" src="https://img.shields.io/badge/built%20on-Solid-7C4DFF"></a>
+</p>
+
+<p align="center">
+  <a href="https://teebooted.github.io/Podsta/"><strong>Try the live app</strong></a> ·
+  <a href="https://teebooted.github.io/Podsta/start/">New to Solid?</a> ·
+  <a href="CONTRIBUTING.md">Contributing</a>
+</p>
+
+**Contents:** [Overview](#overview) · [Features](#features) · [Screenshots](#screenshots) · [Quick start](#quick-start) · [How it works](#how-it-works) · [Development](#development) · [Project structure](#project-structure) · [Roadmap](#roadmap) · [Contributing](#contributing) · [License](#license) · [Acknowledgements](#acknowledgements)
+
+## Overview
 
 Podsta is a photo-and-text app that stores everything in your [Solid Pod](https://solidproject.org). There is no Podsta server and no central directory. The signed-in browser talks to your Pod, and to the Pods of people you follow, with Web Access Control.
 
-**Try it:** [https://teebooted.github.io/Podsta/](https://teebooted.github.io/Podsta/) · **New to Solid?** [https://teebooted.github.io/Podsta/start/](https://teebooted.github.io/Podsta/start/) · **Contributing:** [CONTRIBUTING.md](CONTRIBUTING.md)
+**Live app:** [https://teebooted.github.io/Podsta/](https://teebooted.github.io/Podsta/)
 
-A new profile is Hidden. You choose Contacts or Public later. A post cannot be more open than the profile.
+A new profile is Hidden. You choose Contacts or Public later. A post cannot be more open than the profile. New posts stay private unless you pick Contacts or Public.
 
 ## Features
 
@@ -27,6 +48,8 @@ A new profile is Hidden. You choose Contacts or Public later. A post cannot be m
 - Discover by WebID, with copy-my-WebID, invite links, and a QR code. Opening an invite follows the inviter, approves them as a contact, and posts a notice to their inbox. Their app follows back and approves the new person. A short name like `@ada` is derived from the WebID. It is not a registered handle.
 - A sign-up guide for people without a Pod. Solid Community is the recommended host. An existing Web Access Control Pod can sign in directly.
 - Phone layout with Home, Discover, New post, and Profile. Desktop uses the header. Keyboard: `h` home, `d` discover, `p` profile, `s` saved, `n` new post. Shortcuts are ignored while you are typing or a dialog is open. Saved posts are also in the account menu.
+
+Podsta can be installed. The production build registers a service worker, and the feed and your own posts are kept on this device so a Pod that does not answer does not leave a blank page.
 
 Podsta can be installed. The production build registers a service worker, and the feed and your own posts are kept on this device so a Pod that does not answer does not leave a blank page.
 
@@ -54,6 +77,8 @@ The guide for someone without a Pod is at `/start`.
 
 ## Quick start
 
+**Use it now:** open the live app at [https://teebooted.github.io/Podsta/](https://teebooted.github.io/Podsta/).
+
 You need a Solid Pod on a server that uses Web Access Control.
 
 **No Pod yet.** Open Podsta and choose **Create my Pod**. That opens [Solid Community](https://solidcommunity.net). Tap **Sign up**, register with an email and a password, then tap **Create pod** and pick a short name before **Continue authentication**. Come back to Podsta and tap **Sign in**, choose that address, and tap **Authorize**. Accounts created after December 2024 sign in with that email. Podsta never sees the password. Your address looks like `https://ada.solidcommunity.net/profile/card#me`, which Podsta shows as `@ada`.
@@ -62,7 +87,20 @@ You need a Solid Pod on a server that uses Web Access Control.
 
 After sign-in you can skip the short tour. The profile starts Hidden. Copy your WebID from Home or Discover and send it to someone, or follow a WebID you already know. Invite links use `/invite?webid=`. Signing in through one follows that person once, approves them as a contact, and opens Home. A notice in their inbox asks their app to follow back and approve you. It does not also send a contact request. Public posts can show there. A private profile stays private. Undo is on Home. A starter pack is a public file in your pod, `podsta/packs/starter.ttl`, with up to 50 addresses. Its link and QR code open `/pack?url=`. Follow all and each person use the same follow rules as Discover.
 
-## For developers
+## How it works
+
+Podsta is a static React app (React 18, React Router 6, Vite 5 and Tailwind 3). After sign-in, the browser talks to Solid Pods with `@inrupt/solid-client` and `@inrupt/solid-client-authn-browser`. There is no Podsta API.
+
+- **Everything lives in your Pod** under a `podsta/` folder: posts as Turtle files, photos, your profile, contacts, likes, saved posts and indexes. Public and contacts-only posts are listed in index files so people who can read them can find them.
+- **Access rules are Web Access Control.** Sharing writes WAC `.acl` files. That is why Pod hosts that use other access systems, such as Inrupt PodSpaces, are not supported.
+- **Comments and likes live in the Pod of the person who wrote them.** The author publishes the list with the same audience as the post. Other people cannot write to the author's Pod.
+- **Notifications are polled.** The app checks for new posts, comments, likes and contact requests. It does not run a notification server.
+- **Routes** (`src/lib/navigation.js`): Home, Discover, Profile, a person's page, a post, the sign-up guide at `/start`, invites, notifications, saved posts, tag pages and starter packs.
+- **Hosting.** The production build is a static site served by GitHub Pages at `/Podsta/`. `vercel.json` is also included for static hosting with a rewrite to `index.html` and security headers.
+
+The full Pod layout, access rules and notification polling are documented in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## Development
 
 Node.js 22. That is the version CI uses.
 
@@ -84,6 +122,59 @@ GitHub Pages builds with `PAGES_BASE=/Podsta/`. That workflow copies `index.html
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the Pod layout, access rules, and notification polling. See [CONTRIBUTING.md](CONTRIBUTING.md) before opening a change, and [CHANGELOG.md](CHANGELOG.md) for what shipped. [docs/IMPROVEMENT_PLAN.md](docs/IMPROVEMENT_PLAN.md) records what is still open.
 
+The Playwright run uses the installed Google Chrome when run locally and the bundled browser in CI. `npm run test:e2e` builds the app, serves it on port 4173, and starts the local Community Solid Server from `e2e/solidServer.js`.
+
+## Project structure
+
+```text
+Podsta/
+├── src/
+│   ├── App.jsx, SignedOut.jsx, main.jsx  # App shell and entry
+│   ├── pages/        # Home, Discover, Profile, Post, Person, Notifications, Saved, Tag, Pack, Login, Signup
+│   ├── components/   # Composer, PostCard, PhotoCarousel, Lightbox, Instagram import, and more
+│   ├── hooks/        # Likes, outbox, notifications, theme, pull to refresh, and more
+│   ├── lib/          # Solid and Pod logic: ACLs, posts, comments, likes, feed, invites, import, offline store
+│   ├── preview/      # Preview screens used by the end-to-end build
+│   ├── assets/       # Fonts, hero art, illustrations
+│   └── styles/       # Tailwind entry stylesheet
+├── tests/            # Unit tests (node --test)
+├── e2e/              # Playwright tests and a local Solid server
+├── public/           # Manifest, icons, robots.txt, sitemap, Solid client id
+├── brand/            # Brand guide, logos, icons, illustrations
+├── docs/             # ARCHITECTURE.md, IMPROVEMENT_PLAN.md, screenshots, copy, research, seo
+├── scripts/          # Build helpers for GitHub Pages and the theme script
+├── .github/workflows # CI and GitHub Pages deploy
+├── vite.config.js, tailwind.config.js, postcss.config.js, eslint.config.js, playwright.config.js
+├── vercel.json
+└── package.json
+```
+
+## Roadmap
+
+The repository has no open issues. The items below come from the "Remaining" list in [docs/IMPROVEMENT_PLAN.md](docs/IMPROVEMENT_PLAN.md), which records what is still open:
+
+- **Inrupt PodSpaces / ACP support.** Sharing is WAC `.acl` Turtle, and an ACP writer is a separate project.
+- **Conditional feed fetch.** Indexes are still refetched with `cache: 'no-store'`, with no per-friend ETag cursor.
+- **Light theme.** The Tailwind `darkMode: 'class'` setting is unused.
+- **TypeScript** at the Pod boundary, once the data shapes stop changing.
+- **Inrupt client major upgrade**, with a WAC smoke test.
+- **In-app shortcut help.**
+- **Distinct alt text.** A photo description is still the caption.
+
+## Contributing
+
+Contributions are welcome. Podsta is a static React app and changes are reviewed as pull requests.
+
+1. Use Node.js 22 and run `npm ci`.
+2. Make your change and run `npm run lint`, `npm test`, `npm run build` and `npm run test:e2e`. CI runs these on every push and pull request.
+3. Open a pull request. If your change alters the Pod layout, an access rule, or a screen people see, update `README.md` and `docs/ARCHITECTURE.md` in the same pull request, and add user-facing work to `CHANGELOG.md`.
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md) first. It lists what to keep true, such as keeping new posts private by default and not adding a handle registry.
+
 ## License
 
 [MIT](LICENSE). Copyright 2026 Matthew Nielsen.
+
+## Acknowledgements
+
+Podsta is built on the [Solid](https://solidproject.org) specifications and the [Inrupt JavaScript client libraries](https://github.com/inrupt/solid-client-js). Sign-up is guided through [Solid Community](https://solidcommunity.net). The interface uses [React](https://react.dev/), [Vite](https://vite.dev/) and [Tailwind CSS](https://tailwindcss.com/).
